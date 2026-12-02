@@ -1,0 +1,47 @@
+version: '3'
+
+services:
+
+  mysql:
+    image: mysql:5.7
+    container_name: proyecto_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+    volumes:
+      - ./bbdd:/var/lib/mysql
+      - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+    networks:
+      - proyecto_net
+
+  php:
+    build:
+      context: .
+      dockerfile: php/Dockerfile
+    container_name: proyecto_php
+    restart: always
+    depends_on:
+      - mysql
+    ports:
+      - "8082:80"
+    volumes:
+      - ./proyecto:/var/www/html
+    networks:
+      - proyecto_net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: proyecto_phpmyadmin
+    restart: always
+    depends_on:
+      - mysql
+    ports:
+      - "8083:80"
+    environment:
+      PMA_HOST: mysql
+    networks:
+      - proyecto_net
+
+networks:
+  proyecto_net:
+    driver: bridge
